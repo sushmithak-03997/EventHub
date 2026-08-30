@@ -48,8 +48,6 @@ Everything specified in the original brief:
 - [x] Migrations committed under `events/migrations/`
 - [x] Full project structure matching the brief (`eventhub/`, `events/`, etc.)
 
-Plus everything in the [Design Decisions](#10-design-decisions) and extra-endpoints sections below, which go past the minimum ask.
-
 ---
 
 ## 3. Tools & Tech Stack
