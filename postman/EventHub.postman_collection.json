@@ -1,0 +1,204 @@
+{
+  "info": {
+    "name": "EventHub API",
+    "description": "Full endpoint coverage for the EventHub ticketing API - happy paths + edge cases.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "event_id", "value": "1" },
+    { "key": "sellout_event_id", "value": "2" },
+    { "key": "cancelled_event_id", "value": "5" },
+    { "key": "reservation_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Events",
+      "item": [
+        {
+          "name": "List all events",
+          "request": { "method": "GET", "url": "{{base_url}}/api/events/" }
+        },
+        {
+          "name": "Filter events by status",
+          "request": { "method": "GET", "url": "{{base_url}}/api/events/?status=upcoming" }
+        },
+        {
+          "name": "Filter events by venue",
+          "request": { "method": "GET", "url": "{{base_url}}/api/events/?venue=mumbai" }
+        },
+        {
+          "name": "Filter events by category (custom)",
+          "request": { "method": "GET", "url": "{{base_url}}/api/events/?category=concert" }
+        },
+        {
+          "name": "Create event",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/events/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"PyCon India 2026\",\n  \"venue\": \"NIMHANS Convention Centre, Bangalore\",\n  \"date\": \"2026-09-20\",\n  \"category\": \"conference\",\n  \"price\": \"1500.00\",\n  \"total_seats\": 500,\n  \"available_seats\": 500,\n  \"status\": \"upcoming\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create event - invalid (available > total)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/events/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Broken Event\",\n  \"venue\": \"Nowhere\",\n  \"date\": \"2026-09-20\",\n  \"total_seats\": 10,\n  \"available_seats\": 999,\n  \"status\": \"upcoming\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get single event",
+          "request": { "method": "GET", "url": "{{base_url}}/api/events/{{event_id}}/" }
+        },
+        {
+          "name": "Update event (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/events/{{event_id}}/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"PyCon India 2026 - Updated\",\n  \"venue\": \"NIMHANS Convention Centre, Bangalore\",\n  \"date\": \"2026-09-21\",\n  \"category\": \"conference\",\n  \"price\": \"1800.00\",\n  \"total_seats\": 500,\n  \"available_seats\": 480,\n  \"status\": \"upcoming\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Partial update event (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/events/{{event_id}}/",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ongoing\"\n}" }
+          }
+        },
+        {
+          "name": "Delete event",
+          "request": { "method": "DELETE", "url": "{{base_url}}/api/events/{{event_id}}/" }
+        },
+        {
+          "name": "[Custom] Upcoming events only",
+          "request": { "method": "GET", "url": "{{base_url}}/api/events/upcoming/" }
+        },
+        {
+          "name": "[Custom] Platform stats",
+          "request": { "method": "GET", "url": "{{base_url}}/api/events/stats/" }
+        },
+        {
+          "name": "[Custom] Event seat availability",
+          "request": { "method": "GET", "url": "{{base_url}}/api/events/{{event_id}}/availability/" }
+        },
+        {
+          "name": "[Custom] Reservations for one event",
+          "request": { "method": "GET", "url": "{{base_url}}/api/events/{{event_id}}/reservations/" }
+        },
+        {
+          "name": "[Custom] Cancel entire event",
+          "request": { "method": "POST", "url": "{{base_url}}/api/events/{{event_id}}/cancel_event/" }
+        }
+      ]
+    },
+    {
+      "name": "2. Reservations",
+      "item": [
+        {
+          "name": "List all reservations",
+          "request": { "method": "GET", "url": "{{base_url}}/api/reservations/" }
+        },
+        {
+          "name": "Filter reservations by event_id",
+          "request": { "method": "GET", "url": "{{base_url}}/api/reservations/?event_id={{event_id}}" }
+        },
+        {
+          "name": "[Custom] Filter reservations by status",
+          "request": { "method": "GET", "url": "{{base_url}}/api/reservations/?status=confirmed" }
+        },
+        {
+          "name": "[Custom] Filter reservations by attendee email",
+          "request": { "method": "GET", "url": "{{base_url}}/api/reservations/?email=priya@example.com" }
+        },
+        {
+          "name": "Create reservation (success)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/reservations/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": {{event_id}},\n  \"attendee_name\": \"Priya Sharma\",\n  \"attendee_email\": \"priya@example.com\",\n  \"seats_reserved\": 2,\n  \"notes\": \"Aisle seat preferred\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create reservation - overbooking (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/reservations/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": {{sellout_event_id}},\n  \"attendee_name\": \"Rahul Verma\",\n  \"attendee_email\": \"rahul@example.com\",\n  \"seats_reserved\": 50\n}"
+            }
+          }
+        },
+        {
+          "name": "[Custom] Create reservation - event is cancelled (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/reservations/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": {{cancelled_event_id}},\n  \"attendee_name\": \"Late Larry\",\n  \"attendee_email\": \"larry@example.com\",\n  \"seats_reserved\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "[Custom] Create reservation - invalid seats (0)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/reservations/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": {{event_id}},\n  \"attendee_name\": \"Zero Seats\",\n  \"attendee_email\": \"zero@example.com\",\n  \"seats_reserved\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Get single reservation",
+          "request": { "method": "GET", "url": "{{base_url}}/api/reservations/{{reservation_id}}/" }
+        },
+        {
+          "name": "[Custom] Update reservation - change seat count",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/reservations/{{reservation_id}}/",
+            "body": { "mode": "raw", "raw": "{\n  \"seats_reserved\": 3\n}" }
+          }
+        },
+        {
+          "name": "Cancel reservation",
+          "request": { "method": "POST", "url": "{{base_url}}/api/reservations/{{reservation_id}}/cancel/" }
+        },
+        {
+          "name": "Cancel reservation - already cancelled (400)",
+          "request": { "method": "POST", "url": "{{base_url}}/api/reservations/{{reservation_id}}/cancel/" }
+        },
+        {
+          "name": "[Custom] Delete reservation - blocked (405)",
+          "request": { "method": "DELETE", "url": "{{base_url}}/api/reservations/{{reservation_id}}/" }
+        }
+      ]
+    }
+  ]
+}
